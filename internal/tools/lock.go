@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
-	"syscall"
 	"time"
 )
 
@@ -28,7 +27,7 @@ func withYTDLPSetupLock(ctx context.Context, root string, fn func() error) error
 	defer file.Close()
 
 	for {
-		if err := syscall.Flock(int(file.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err == nil {
+		if err := tryLockFile(file); err == nil {
 			break
 		}
 		select {
@@ -37,7 +36,7 @@ func withYTDLPSetupLock(ctx context.Context, root string, fn func() error) error
 		case <-time.After(500 * time.Millisecond):
 		}
 	}
-	defer func() { _ = syscall.Flock(int(file.Fd()), syscall.LOCK_UN) }()
+	defer func() { _ = unlockFile(file) }()
 
 	return fn()
 }
