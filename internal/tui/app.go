@@ -7,6 +7,7 @@ import (
 
 	"github.com/0dev1337/SpotifyDL/internal/tools"
 	"github.com/0dev1337/SpotifyDL/pkg/spotify"
+	"github.com/0dev1337/SpotifyDL/pkg/youtube"
 	"github.com/charmbracelet/bubbles/spinner"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
@@ -210,9 +211,16 @@ func (m model) startDownload(playlist *spotify.PlaylistResponse, paths tools.Pat
 		return m, nil
 	}
 
+	outputDir, err := youtube.NewRunOutputDir(m.playlistName)
+	if err != nil {
+		m.page = pageDone
+		m.statusMsg = fmt.Sprintf("Failed to create output directory: %v", err)
+		return m, nil
+	}
+
 	m.page = pageDownload
 	m.downloadCh = make(chan tea.Msg, len(m.tracks)*2+2)
-	go runConcurrentDownloads(m.downloadCh, m.tracks, m.workers, paths)
+	go runConcurrentDownloads(m.downloadCh, m.tracks, m.workers, paths, outputDir)
 	return m, tea.Batch(waitForDownload(m.downloadCh), downloadTick())
 }
 

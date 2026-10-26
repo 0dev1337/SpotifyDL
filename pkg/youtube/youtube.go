@@ -16,25 +16,44 @@ import (
 )
 
 const (
-	defaultOutputDir = "downloads"
-	downloadTimeout  = 10 * time.Minute
+	downloadsRoot   = "downloads"
+	downloadTimeout = 10 * time.Minute
 )
+
+// NewRunOutputDir creates a directory named after the playlist under the
+// downloads root (e.g. downloads/My Playlist) to be used for all downloads
+// in a single run, and returns its path.
+func NewRunOutputDir(playlistName string) (string, error) {
+	name := sanitizeFilename(playlistName)
+	if name == "" {
+		name = time.Now().Format("2006-01-02_15-04-05")
+	}
+	dir := filepath.Join(downloadsRoot, name)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", fmt.Errorf("create output dir: %w", err)
+	}
+	return dir, nil
+}
 
 func DownloadMusic(track spotify.TrackData) error {
 	paths, err := tools.Resolve("", "")
 	if err != nil {
 		return fmt.Errorf("resolve tools: %w", err)
 	}
-	return DownloadMusicWithPaths(track, paths)
+	outputDir, err := NewRunOutputDir("")
+	if err != nil {
+		return err
+	}
+	return DownloadMusicWithPaths(track, paths, outputDir)
 }
 
-func DownloadMusicWithPaths(track spotify.TrackData, paths tools.Paths) error {
-	if err := os.MkdirAll(defaultOutputDir, 0o755); err != nil {
+func DownloadMusicWithPaths(track spotify.TrackData, paths tools.Paths, outputDir string) error {
+	if err := os.MkdirAll(outputDir, 0o755); err != nil {
 		return fmt.Errorf("create output dir: %w", err)
 	}
 
 	query := searchQuery(track)
-	outputTemplate := filepath.Join(defaultOutputDir, sanitizeFilename(baseFilename(track))+".%(ext)s")
+	outputTemplate := filepath.Join(outputDir, sanitizeFilename(baseFilename(track))+".%(ext)s")
 
 	args := []string{
 		"--ffmpeg-location", paths.FFmpeg,
@@ -73,7 +92,7 @@ func DownloadMusicWithPaths(track spotify.TrackData, paths tools.Paths) error {
 		return fmt.Errorf("download failed for %q", track.Name)
 	}
 
-	if err := embedMetadata(outputPath(track), track); err != nil {
+	if err := embedMetadata(outputPath(outputDir, track), track); err != nil {
 		return fmt.Errorf("embed metadata for %q: %w", track.Name, err)
 	}
 

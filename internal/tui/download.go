@@ -29,7 +29,7 @@ func downloadTick() tea.Cmd {
 	})
 }
 
-func runConcurrentDownloads(ch chan tea.Msg, tracks []spotify.TrackData, workers int, paths tools.Paths) {
+func runConcurrentDownloads(ch chan tea.Msg, tracks []spotify.TrackData, workers int, paths tools.Paths, outputDir string) {
 	if len(tracks) == 0 {
 		ch <- downloadFinishedMsg{}
 		return
@@ -53,7 +53,7 @@ func runConcurrentDownloads(ch chan tea.Msg, tracks []spotify.TrackData, workers
 			defer wg.Done()
 			for track := range jobs {
 				ch <- trackStartedMsg{track: track}
-				ch <- trackCompletedMsg{track: track, err: youtube.DownloadMusicWithPaths(track, paths)}
+				ch <- trackCompletedMsg{track: track, err: youtube.DownloadMusicWithPaths(track, paths, outputDir)}
 			}
 		}()
 	}

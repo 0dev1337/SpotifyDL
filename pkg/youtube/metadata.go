@@ -158,6 +158,6 @@ func mimeTypeFromURL(url string) string {
 	}
 }
 
-func outputPath(track spotify.TrackData) string {
-	return filepath.Join(defaultOutputDir, sanitizeFilename(baseFilename(track))+".mp3")
+func outputPath(outputDir string, track spotify.TrackData) string {
+	return filepath.Join(outputDir, sanitizeFilename(baseFilename(track))+".mp3")
 }
