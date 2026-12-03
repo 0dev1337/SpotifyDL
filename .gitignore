@@ -1,16 +1,30 @@
-# fetched on first run
+# ffmpeg / yt-dlp, fetched on first run when working inside the repo
 /tools/
 
-# Build output
-/dist/
-*.exe
-!scripts/**/*.exe
+# Downloaded music (older TUI builds saved here)
+/downloads/
 
-# OS / editor
+# Wails build output and task caches
+/bin/
+/dist/
+.task/
+.wails/
+*.exe
+*.syso
+
+# Next.js frontend (also see frontend/.gitignore)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+*.tsbuildinfo
+
+# Secrets
+.env*
+
+# OS / editor / tool caches
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
-/downloads/
-/cmd/downloads
-cmd/downloads
+.impeccable/
