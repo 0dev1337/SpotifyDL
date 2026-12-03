@@ -13,13 +13,44 @@ type PlaylistData struct {
 }
 
 type PlaylistV2 struct {
-	Typename    string              `json:"__typename"`
-	Name        string              `json:"name"`
-	Description string              `json:"description"`
-	URI         string              `json:"uri"`
-	Followers   int                 `json:"followers"`
-	Content     PlaylistContentPage `json:"content"`
-	SharingInfo SharingInfo         `json:"sharingInfo"`
+	Typename       string              `json:"__typename"`
+	Name           string              `json:"name"`
+	Description    string              `json:"description"`
+	URI            string              `json:"uri"`
+	Followers      int                 `json:"followers"`
+	Content        PlaylistContentPage `json:"content"`
+	SharingInfo    SharingInfo         `json:"sharingInfo"`
+	Images         PlaylistImages      `json:"images"`
+	OwnerV2        PlaylistOwner       `json:"ownerV2"`
+	VisualIdentity VisualIdentity      `json:"visualIdentity"`
+}
+
+type PlaylistImages struct {
+	Items []CoverArt `json:"items"`
+}
+
+type PlaylistOwner struct {
+	Data struct {
+		Name     string `json:"name"`
+		Username string `json:"username"`
+	} `json:"data"`
+}
+
+type VisualIdentity struct {
+	SquareCoverImage struct {
+		ExtractedColorSet struct {
+			HighContrast struct {
+				BackgroundBase RGBA `json:"backgroundBase"`
+			} `json:"highContrast"`
+		} `json:"extractedColorSet"`
+	} `json:"squareCoverImage"`
+}
+
+type RGBA struct {
+	Red   int `json:"red"`
+	Green int `json:"green"`
+	Blue  int `json:"blue"`
+	Alpha int `json:"alpha"`
 }
 
 type SharingInfo struct {
@@ -78,8 +109,8 @@ type ArtistItems struct {
 }
 
 type ArtistItem struct {
-	URI     string         `json:"uri"`
-	Profile ArtistProfile  `json:"profile"`
+	URI     string        `json:"uri"`
+	Profile ArtistProfile `json:"profile"`
 }
 
 type ArtistProfile struct {
@@ -87,10 +118,10 @@ type ArtistProfile struct {
 }
 
 type AlbumOfTrack struct {
-	Name     string   `json:"name"`
-	URI      string   `json:"uri"`
+	Name     string      `json:"name"`
+	URI      string      `json:"uri"`
 	Artists  ArtistItems `json:"artists"`
-	CoverArt CoverArt `json:"coverArt"`
+	CoverArt CoverArt    `json:"coverArt"`
 }
 
 type CoverArt struct {

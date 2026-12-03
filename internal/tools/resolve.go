@@ -177,6 +177,10 @@ func searchRoots() []string {
 		}
 	}
 
+	if dir := AppDataDir(); dir != "" {
+		roots = append(roots, dir)
+	}
+
 	return dedupe(roots)
 }
 

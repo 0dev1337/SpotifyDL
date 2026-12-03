@@ -16,38 +16,37 @@ import (
 )
 
 const (
-	downloadsRoot   = "downloads"
 	downloadTimeout = 10 * time.Minute
 )
 
-// NewRunOutputDir creates a directory named after the playlist under the
-// downloads root (e.g. downloads/My Playlist) to be used for all downloads
-// in a single run, and returns its path.
-func NewRunOutputDir(playlistName string) (string, error) {
+// NewRunOutputDir creates a directory named after the playlist under root
+// (e.g. ~/Music/SpotifyDL/My Playlist) to be used for all downloads in a
+// single run, and returns its path.
+func NewRunOutputDir(root, playlistName string) (string, error) {
 	name := sanitizeFilename(playlistName)
 	if name == "" {
 		name = time.Now().Format("2006-01-02_15-04-05")
 	}
-	dir := filepath.Join(downloadsRoot, name)
+	dir := filepath.Join(root, name)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", fmt.Errorf("create output dir: %w", err)
 	}
 	return dir, nil
 }
 
-func DownloadMusic(track spotify.TrackData) error {
+func DownloadMusic(ctx context.Context, track spotify.TrackData, root string) error {
 	paths, err := tools.Resolve("", "")
 	if err != nil {
 		return fmt.Errorf("resolve tools: %w", err)
 	}
-	outputDir, err := NewRunOutputDir("")
+	outputDir, err := NewRunOutputDir(root, "")
 	if err != nil {
 		return err
 	}
-	return DownloadMusicWithPaths(track, paths, outputDir)
+	return DownloadMusicWithPaths(ctx, track, paths, outputDir)
 }
 
-func DownloadMusicWithPaths(track spotify.TrackData, paths tools.Paths, outputDir string) error {
+func DownloadMusicWithPaths(ctx context.Context, track spotify.TrackData, paths tools.Paths, outputDir string) error {
 	if err := os.MkdirAll(outputDir, 0o755); err != nil {
 		return fmt.Errorf("create output dir: %w", err)
 	}
@@ -74,7 +73,7 @@ func DownloadMusicWithPaths(track spotify.TrackData, paths tools.Paths, outputDi
 	}
 	args = appendJSRuntimeArgs(args)
 
-	ctx, cancel := context.WithTimeout(context.Background(), downloadTimeout)
+	ctx, cancel := context.WithTimeout(ctx, downloadTimeout)
 	defer cancel()
 
 	var stderr bytes.Buffer
@@ -83,6 +82,9 @@ func DownloadMusicWithPaths(track spotify.TrackData, paths tools.Paths, outputDi
 	cmd.Stderr = &stderr
 
 	if err := cmd.Run(); err != nil {
+		if ctx.Err() != nil && ctx.Err() != context.DeadlineExceeded {
+			return fmt.Errorf("download cancelled for %q", track.Name)
+		}
 		if detail := strings.TrimSpace(stderr.String()); detail != "" {
 			if idx := strings.LastIndex(detail, "\n"); idx >= 0 {
 				detail = strings.TrimSpace(detail[idx+1:])

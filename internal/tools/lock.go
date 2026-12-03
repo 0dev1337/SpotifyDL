@@ -46,16 +46,36 @@ func ytdlpLockPath(root string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", fmt.Errorf("create tools dir: %w", err)
+	}
 	return filepath.Join(dir, ".yt-dlp.lock"), nil
 }
 
+// defaultInstallRoot is where ffmpeg/yt-dlp are installed. During development
+// (cwd inside the Go module) it is the module root; a packaged app, whose cwd
+// is typically "/", uses the per-user config directory instead.
 func defaultInstallRoot() string {
-	wd, err := os.Getwd()
+	if wd, err := os.Getwd(); err == nil {
+		if moduleRoot := findModuleRoot(wd); moduleRoot != "" {
+			return moduleRoot
+		}
+	}
+	if dir := AppDataDir(); dir != "" {
+		return dir
+	}
+	if wd, err := os.Getwd(); err == nil {
+		return wd
+	}
+	return "."
+}
+
+// AppDataDir returns the per-user application data directory
+// (e.g. ~/Library/Application Support/SpotifyDL), or "" if unavailable.
+func AppDataDir() string {
+	dir, err := os.UserConfigDir()
 	if err != nil {
-		return "."
+		return ""
 	}
-	if moduleRoot := findModuleRoot(wd); moduleRoot != "" {
-		return moduleRoot
-	}
-	return wd
+	return filepath.Join(dir, "SpotifyDL")
 }
