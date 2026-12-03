@@ -32,18 +32,6 @@ func InstallPlatform() (string, error) {
 	return "", fmt.Errorf("unsupported platform %s/%s", runtime.GOOS, runtime.GOARCH)
 }
 
-func PlatformSearchDirs() []string {
-	primary := runtime.GOOS + "-" + runtime.GOARCH
-	dirs := []string{primary}
-
-	// 32-bit windows builds still ship amd64 binaries
-	if runtime.GOOS == "windows" && runtime.GOARCH == "386" {
-		dirs = append(dirs, "windows-amd64")
-	}
-
-	return dirs
-}
-
 func ToolsDir(root string) (string, error) {
 	platform, err := InstallPlatform()
 	if err != nil {

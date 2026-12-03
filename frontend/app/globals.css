@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+/* Palette follows the Spotify desktop client. */
+@theme {
+  --color-canvas: #121212;
+  --color-elevated: #1f1f1f;
+  --color-highlight: #2a2a2a;
+  --color-press: #333333;
+  --color-line: #2e2e2e;
+  --color-ink: #ffffff;
+  --color-muted: #b3b3b3;
+  --color-subtle: #7a7a7a;
+  --color-accent: #1db954;
+  --color-accent-bright: #1ed760;
+  --color-danger: #f3727f;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  overflow: hidden;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Window drag area under the hidden-inset macOS title bar. */
+.titlebar {
+  --wails-draggable: drag;
+}
+.titlebar button,
+.titlebar input,
+.titlebar label {
+  --wails-draggable: no-drag;
+}
+
+/* In the base layer so utilities such as focus-visible:outline-none win. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+.scroll-area::-webkit-scrollbar {
+  width: 12px;
+}
+.scroll-area::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.3);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+.scroll-area::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 0.5);
+  background-clip: padding-box;
+}
+
+/* "Now playing" bars, reused for the track that is downloading. */
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.eq span {
+  display: block;
+  width: 3px;
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: 1px;
+  transform-origin: bottom;
+  animation: eq 0.9s ease-in-out infinite;
+}
+.eq span:nth-child(2) {
+  animation-delay: -0.45s;
+}
+.eq span:nth-child(3) {
+  animation-delay: -0.2s;
+}
+.eq span:nth-child(4) {
+  animation-delay: -0.65s;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

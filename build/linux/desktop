@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=SpotifyDL
+Comment=Download Spotify playlists as MP3
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/SpotifyDL %u
+Terminal=false
+Type=Application
+Icon=SpotifyDL
+Categories=Utility;
+StartupWMClass=SpotifyDL
+
+ 

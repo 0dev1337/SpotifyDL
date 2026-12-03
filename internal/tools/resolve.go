@@ -34,11 +34,6 @@ func Resolve(ffmpegPath, ytdlpPath string) (Paths, error) {
 	return Paths{FFmpeg: ffmpeg, YTDLP: ytdlp}, nil
 }
 
-// Same as Resolve, but pulls down tools/ first when nothing is configured.
-func ResolveOrInstall(ctx context.Context, ffmpegPath, ytdlpPath string) (Paths, error) {
-	return ResolveOrInstallWithProgress(ctx, ffmpegPath, ytdlpPath, nil)
-}
-
 func ResolveOrInstallWithProgress(ctx context.Context, ffmpegPath, ytdlpPath string, onProgress ProgressFunc) (Paths, error) {
 	paths, err := Resolve(ffmpegPath, ytdlpPath)
 	if err == nil {
@@ -175,6 +170,10 @@ func searchRoots() []string {
 		if moduleRoot := findModuleRoot(wd); moduleRoot != "" {
 			roots = append(roots, moduleRoot)
 		}
+	}
+
+	if dir := AppDataDir(); dir != "" {
+		roots = append(roots, dir)
 	}
 
 	return dedupe(roots)

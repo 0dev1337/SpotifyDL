@@ -91,16 +91,7 @@ func resolveInstallRoot(root string) (string, error) {
 		return filepath.Clean(root), nil
 	}
 
-	wd, err := os.Getwd()
-	if err != nil {
-		return "", fmt.Errorf("get working directory: %w", err)
-	}
-
-	if moduleRoot := findModuleRoot(wd); moduleRoot != "" {
-		return moduleRoot, nil
-	}
-
-	return wd, nil
+	return defaultInstallRoot(), nil
 }
 
 func assetsForPlatform() (installAssets, error) {
