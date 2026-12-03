@@ -297,7 +297,7 @@ function TableHeader({ state, dispatch }: { state: State; dispatch: DispatchFn }
     >
       <span role="columnheader" className="flex justify-end">
         {selecting ? (
-          <label className="flex cursor-pointer" title={all ? "Clear selection" : "Select all"}>
+          <label className="relative flex cursor-pointer" title={all ? "Clear selection" : "Select all"}>
             <input
               type="checkbox"
               className="peer sr-only"
@@ -396,7 +396,7 @@ const Row = memo(function Row({ track: t, selecting, selected, inRun, status, er
     </>
   );
 
-  const rowClass = `${GRID} group h-14 rounded-md px-4 transition-opacity ${dimmed ? "opacity-45" : ""}`;
+  const rowClass = `${GRID} group relative h-14 rounded-md px-4 transition-opacity ${dimmed ? "opacity-45" : ""}`;
 
   if (!selecting) {
     return (

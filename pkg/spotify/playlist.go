@@ -1,8 +1,6 @@
 package spotify
 
-import (
-	"strings"
-)
+import ()
 
 type PlaylistResponse struct {
 	Data PlaylistData `json:"data"`
@@ -157,14 +155,6 @@ func (p *PlaylistResponse) Tracks() []TrackData {
 		tracks = append(tracks, item.ItemV2.Data)
 	}
 	return tracks
-}
-
-func (t TrackData) TrackID() string {
-	const prefix = "spotify:track:"
-	if strings.HasPrefix(t.URI, prefix) {
-		return strings.TrimPrefix(t.URI, prefix)
-	}
-	return t.URI
 }
 
 func (t TrackData) ArtistNames() []string {

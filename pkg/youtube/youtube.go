@@ -34,18 +34,6 @@ func NewRunOutputDir(root, playlistName string) (string, error) {
 	return dir, nil
 }
 
-func DownloadMusic(ctx context.Context, track spotify.TrackData, root string) error {
-	paths, err := tools.Resolve("", "")
-	if err != nil {
-		return fmt.Errorf("resolve tools: %w", err)
-	}
-	outputDir, err := NewRunOutputDir(root, "")
-	if err != nil {
-		return err
-	}
-	return DownloadMusicWithPaths(ctx, track, paths, outputDir)
-}
-
 func DownloadMusicWithPaths(ctx context.Context, track spotify.TrackData, paths tools.Paths, outputDir string) error {
 	if err := os.MkdirAll(outputDir, 0o755); err != nil {
 		return fmt.Errorf("create output dir: %w", err)

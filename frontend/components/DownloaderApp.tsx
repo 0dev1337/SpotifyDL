@@ -13,7 +13,7 @@ export function DownloaderApp() {
   const dl = useDownloader();
   const { state } = dl;
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const isMac = useSyncExternalStore(noopSubscribe, detectMac, () => false);
+  const isMac = useSyncExternalStore(subscribeRuntimeConfig, detectMac, () => false);
   const [scrolled, setScrolled] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -184,14 +184,16 @@ function LoadingView({ detail, onCancel }: { detail: string; onCancel: () => voi
   );
 }
 
-const noopSubscribe = () => () => {};
+// Wails injects window._wails.environment by script and then fires this event.
+function subscribeRuntimeConfig(onChange: () => void) {
+  window.addEventListener("wails:runtime-config-ready", onChange);
+  return () => window.removeEventListener("wails:runtime-config-ready", onChange);
+}
 
 function detectMac() {
-  try {
-    return System.IsMac();
-  } catch {
-    return /Mac/.test(navigator.platform);
-  }
+  const env = (window as { _wails?: { environment?: unknown } })._wails?.environment;
+  if (env) return System.IsMac();
+  return /Mac/.test(navigator.platform);
 }
 
 export function prettyPath(path: string) {

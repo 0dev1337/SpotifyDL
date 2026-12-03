@@ -161,12 +161,19 @@ tasks:
     dir: build
     sources:
       - "appicon.png"
-      - "appicon.icon"
+      - "appicon.icon/**/*"
+      - "darwin/dmg-file-icon.png"
     generates:
       - "darwin/icons.icns"
+      - "darwin/dmg-file-icon.icns"
       - "windows/icon.ico"
     cmds:
       - wails3 generate icons -input appicon.png -macfilename darwin/icons.icns -windowsfilename windows/icon.ico -iconcomposerinput appicon.icon -macassetdir darwin
+      # Replace the .icns files with full-resolution ones (macOS only).
+      - cmd: ./darwin/make-icns.sh appicon.png darwin/icons.icns
+        platforms: [darwin]
+      - cmd: ./darwin/make-icns.sh darwin/dmg-file-icon.png darwin/dmg-file-icon.icns
+        platforms: [darwin]
 
   dev:frontend:
     summary: Runs the frontend in development mode
